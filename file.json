@@ -1,0 +1,149 @@
+{
+	"schema_version": 11,
+	"categories": [
+		{
+			"id": "186436f1-da9a-4436-826b-98c6b9836700",
+			"name": "Food",
+			"decription": "Expenses related to food and groceries",
+			"isArchived": false,
+			"createdAt": "2026-12-09T15:53:09.415655511+01:00"
+		},
+		{
+			"id": "dce88d7c-274c-44db-a238-207c02ff2879",
+			"name": "drinks",
+			"decription": "for drinks only",
+			"isArchived": false,
+			"createdAt": "2026-12-10T12:43:52.027710432+01:00"
+		}
+	],
+	"expenses": [
+		{
+			"id": "f908ee3a-40d4-410f-b3e1-92d85fcff811",
+			"recurringExpense": "759ceb46-c4e9-4ad7-b937-d4bcde169b29",
+			"amountSubunit": 50000,
+			"expenseDesc": "Monthly subscription",
+			"date": "2026-12-09T15:53:09.416119686+01:00",
+			"createdAt": "2026-12-09T15:53:09.416120312+01:00",
+			"updatedAt": "2026-12-09T15:53:09.416120517+01:00"
+		},
+		{
+			"id": "50494f77-9a8c-47d4-997f-3b422e379c2d",
+			"recurringExpense": "759ceb46-c4e9-4ad7-b937-d4bcde169b29",
+			"amountSubunit": 235654,
+			"expenseDesc": "123234",
+			"date": "2003-01-23T00:00:00Z",
+			"createdAt": "2026-12-10T22:57:44.982459143+01:00",
+			"updatedAt": "2026-12-10T22:57:44.982459631+01:00"
+		}
+	],
+	"allocations": [
+		{
+			"id": "300171e6-e7a1-4ba5-a96f-70e2873b6e54",
+			"expenseId": "f908ee3a-40d4-410f-b3e1-92d85fcff811",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"amountSubunit": 50000,
+			"createdAt": "2026-12-09T15:53:09.416121158+01:00",
+			"updatedAt": "2026-12-09T15:53:09.416121363+01:00"
+		}
+	],
+	"budgets": [
+		{
+			"id": "c80d53a0-a26f-4e65-9cbe-305cb768c54f",
+			"amountSubunit": 1000000,
+			"budgetDesc": "Budget for the month of June",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"budgetPeriod": "monthly",
+			"startDate": "2026-12-09T15:53:09.416115311+01:00",
+			"endDate": "2027-01-09T15:53:09.415656483+01:00",
+			"createdAt": "2026-12-09T15:53:09.416117246+01:00",
+			"updatedAt": "2026-12-09T15:53:09.416117453+01:00"
+		},
+		{
+			"id": "f2b4a900-9253-4129-9c50-c18652fe181b",
+			"amountSubunit": 20004948928,
+			"budgetDesc": "dhdlskd",
+			"categoryId": "dce88d7c-274c-44db-a238-207c02ff2879",
+			"budgetPeriod": "monthly",
+			"startDate": "1992-01-10T00:00:00Z",
+			"endDate": null,
+			"createdAt": "2026-12-10T12:47:41.589494628+01:00",
+			"updatedAt": "2026-12-10T12:47:41.589495226+01:00"
+		},
+		{
+			"id": "7494ee29-8e8c-4445-8942-bc08d6434df4",
+			"amountSubunit": 846832062872,
+			"budgetDesc": "hdksaqwasowa",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"budgetPeriod": "monthly",
+			"startDate": "2004-03-05T00:00:00Z",
+			"endDate": null,
+			"createdAt": "2026-12-10T12:49:26.19568713+01:00",
+			"updatedAt": "2026-12-10T12:49:26.195687711+01:00"
+		},
+		{
+			"id": "73a3ffb9-196f-434d-8771-fbfc2c4a3972",
+			"amountSubunit": 2456453443565,
+			"budgetDesc": "sdffdfgfds",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"budgetPeriod": "monthly",
+			"startDate": "3002-01-01T00:00:00Z",
+			"endDate": null,
+			"createdAt": "2026-12-10T12:50:29.879130558+01:00",
+			"updatedAt": "2026-12-10T12:50:29.879131028+01:00"
+		}
+	],
+	"recurring_expenses": [
+		{
+			"id": "759ceb46-c4e9-4ad7-b937-d4bcde169b29",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"amountSubunit": 50000,
+			"expenseDesc": "Monthly subscription",
+			"freq": "monthly",
+			"isActive": true,
+			"createdAt": "2026-12-09T15:53:09.41611904+01:00",
+			"updatedAt": "2026-12-09T15:53:09.416119242+01:00",
+			"startDate": "2026-12-09T15:53:09.416118262+01:00",
+			"nextDate": "2027-01-09T15:53:09.416117776+01:00",
+			"endDate": null
+		},
+		{
+			"id": "b69a1166-01de-485f-8791-32ea8446da19",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"amountSubunit": 1234543,
+			"expenseDesc": "sffdds",
+			"freq": "monthly",
+			"isActive": true,
+			"createdAt": "2026-12-10T17:26:33.041045658+01:00",
+			"updatedAt": "2026-12-10T17:26:33.041046007+01:00",
+			"startDate": "2026-12-10T00:00:00Z",
+			"nextDate": "2027-01-10T00:00:00Z",
+			"endDate": null
+		},
+		{
+			"id": "abb54718-84f1-46e7-b569-3b5eb7d7a303",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"amountSubunit": 0,
+			"expenseDesc": "wdsfdd",
+			"freq": "weekly",
+			"isActive": true,
+			"createdAt": "2026-12-10T17:28:04.858365666+01:00",
+			"updatedAt": "2026-12-10T17:28:04.858366391+01:00",
+			"startDate": "2002-01-02T00:00:00Z",
+			"nextDate": "2002-01-09T00:00:00Z",
+			"endDate": null
+		},
+		{
+			"id": "9946b85c-c48f-4551-baf5-abb6fae95c81",
+			"categoryId": "186436f1-da9a-4436-826b-98c6b9836700",
+			"amountSubunit": 24543554,
+			"expenseDesc": "ddasfr",
+			"freq": "",
+			"isActive": false,
+			"createdAt": "2026-12-10T17:48:47.877004557+01:00",
+			"updatedAt": "2026-12-10T17:48:47.877005015+01:00",
+			"startDate": null,
+			"nextDate": null,
+			"endDate": "2026-12-10T17:48:34.380046731+01:00"
+		}
+	]
+}
