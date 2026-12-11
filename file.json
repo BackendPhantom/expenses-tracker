@@ -1,5 +1,5 @@
 {
-	"schema_version": 11,
+	"schema_version": 12,
 	"categories": [
 		{
 			"id": "186436f1-da9a-4436-826b-98c6b9836700",
@@ -44,6 +44,14 @@
 			"amountSubunit": 50000,
 			"createdAt": "2026-12-09T15:53:09.416121158+01:00",
 			"updatedAt": "2026-12-09T15:53:09.416121363+01:00"
+		},
+		{
+			"id": "1c3aa64a-7e99-4301-9757-dd29f74dda70",
+			"expenseId": "f908ee3a-40d4-410f-b3e1-92d85fcff811",
+			"categoryId": "dce88d7c-274c-44db-a238-207c02ff2879",
+			"amountSubunit": 23456743,
+			"createdAt": "2026-12-11T11:59:27.527881468+01:00",
+			"updatedAt": "2026-12-11T11:59:27.527881789+01:00"
 		}
 	],
 	"budgets": [

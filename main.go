@@ -34,7 +34,7 @@ func main() {
 	}
 
 	for {
-		choice := utils.Menu("Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Exit")
+		choice := utils.Menu("Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Create Expense Allocation", "Exit")
 		switch choice {
 		case "1":
 			category := category.SeedCategory()
@@ -66,7 +66,7 @@ func main() {
 			}
 			fmt.Println("Recurring Expense Created:")
 		case "4":
-			expenses := expenses.SeedExpensesWithAllocations()
+			expenses := expenses.SeedExpenses()
 			state.Expenses = append(state.Expenses, expenses...)
 			state.SchemaVersion++
 			err = storage.File(state)
@@ -74,7 +74,17 @@ func main() {
 				panic(err)
 			}
 			fmt.Println("Expense Created:")
+
 		case "5":
+			expenses := expenses.SeedExpensesAllocation()
+			state.Allocations = append(state.Allocations, expenses...)
+			state.SchemaVersion++
+			err = storage.File(state)
+			if err != nil {
+				panic(err)
+			}
+			fmt.Println("Expense Created:")
+		case "6":
 
 			err = storage.File(state)
 			if err != nil {

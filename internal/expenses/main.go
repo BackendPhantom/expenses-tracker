@@ -181,18 +181,16 @@ func SeedRecurringExpense() []domain.RecurringExpense {
 	}
 }
 
-func SeedExpensesWithAllocations() []domain.Expense {
+func SeedExpenses() []domain.Expense {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	var expenses []domain.Expense
-	// var expensesAllocation []domain.ExpenseAllocation
 
 	for {
 		choice := utils.Menu("Expense Menu", "Add Expense", "Exit")
 		switch choice {
 		case "1":
 			var expense domain.Expense
-			// var allocation domain.ExpenseAllocation
 			state, err := storage.LoadState()
 			if err != nil {
 				panic(err)
@@ -253,4 +251,74 @@ func SeedExpensesWithAllocations() []domain.Expense {
 
 	}
 
+}
+
+func SeedExpensesAllocation() []domain.ExpenseAllocation {
+	scanner := bufio.NewScanner(os.Stdin)
+	var allocations []domain.ExpenseAllocation
+
+	for {
+		choices := utils.Menu("Expenses Allocation Menu", "Add Expenses", "Exit")
+		switch choices {
+		case "1":
+			var allocation domain.ExpenseAllocation
+			state, err := storage.LoadState()
+			if err != nil {
+				panic(err)
+			}
+			categories := category.GetCategories(state)
+			expenses := GetExpenses(state)
+
+			if len(categories) == 0 || len(expenses) == 0 {
+				fmt.Println("No valid categoriesor expenses")
+			}
+
+			var expensesOption []string
+			var categoriesOption []string
+
+			for _, exp := range expenses {
+				expensesOption = append(expensesOption, exp.ID.String())
+			}
+			expensesChoice := utils.Menu("List of Expense", expensesOption...)
+			expenseChoice, expErr := strconv.Atoi(expensesChoice)
+			if expErr != nil || expenseChoice < 1 || expenseChoice > len(expenses) {
+				fmt.Println("Invalid Selection")
+				continue
+			}
+			selectedExpense := expenses[expenseChoice-1]
+
+			for _, cat := range categories {
+				categoriesOption = append(categoriesOption, cat.Name)
+			}
+			categoriesChoice := utils.Menu("List of Categories", categoriesOption...)
+			categoryChoice, catErr := strconv.Atoi(categoriesChoice)
+			if catErr != nil || categoryChoice < 1 || categoryChoice > len(categories) {
+				fmt.Println("Invalid Selection")
+				continue
+			}
+			selectedCategory := categories[categoryChoice-1]
+
+			allocation.ExpenseID = selectedExpense.ID
+			allocation.CategoryID = &selectedCategory.ID
+
+			fmt.Printf("Enter Allocation Amount in Kobo: ")
+			if !scanner.Scan() {
+				return allocations
+			}
+			allocation.AmountSubunit, err = strconv.ParseInt(scanner.Text(), 10, 64)
+			if err != nil {
+				fmt.Println("Invalid Interger")
+				continue
+			}
+			allocations = append(allocations, allocation)
+		case "2":
+			fmt.Println("Added Allocations Successfully")
+			return CreateExpenseAllocations(allocations...)
+		default:
+			fmt.Println("Invalid option. Try Again")
+		}
+		if err := scanner.Err(); err != nil {
+			panic(err)
+		}
+	}
 }
