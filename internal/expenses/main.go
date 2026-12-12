@@ -106,7 +106,7 @@ func SeedRecurringExpense() []domain.RecurringExpense {
 			if !scanner.Scan() {
 				return recurringExpenses
 			}
-			recurringExpense.ExpenseDescription = scanner.Text()
+			recurringExpense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Printf("Is the recurringexpense active")
 			for {
@@ -226,7 +226,7 @@ func SeedExpenses() []domain.Expense {
 			if !scanner.Scan() {
 				return expenses
 			}
-			expense.ExpenseDescription = scanner.Text()
+			expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Printf("Enter expense date (YYYY-MM-DD): ")
 			if !scanner.Scan() {

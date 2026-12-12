@@ -9,23 +9,7 @@ import (
 	"fmt"
 )
 
-// func seedExpenseWithAllocation(RecurringExpenseId uuid.UUID, CategoryID uuid.UUID) ([]domain.Expense, []domain.ExpenseAllocation) {
 
-// 	expense := expenses.CreateExpenses(domain.Expense{
-// 		RecurringExpenseID: &RecurringExpenseId,
-// 		AmountSubunit:      50000,
-// 		ExpenseDescription: "Monthly subscription",
-// 		Date:               time.Now(),
-// 	})
-
-// 	expenseAllocation := expenses.CreateExpenseAllocations(domain.ExpenseAllocation{
-// 		AmountSubunit: 50000,
-// 		ExpenseID:     expense.ID[],
-// 		CategoryID:    &CategoryID,
-// 	})
-
-// 	return expense, expenseAllocation
-// }
 
 func main() {
 	state, err := storage.LoadState()
@@ -85,11 +69,6 @@ func main() {
 			}
 			fmt.Println("Expense Created:")
 		case "6":
-
-			err = storage.File(state)
-			if err != nil {
-				panic(err)
-			}
 			fmt.Println("Exiting the application.")
 			return
 

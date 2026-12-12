@@ -37,3 +37,7 @@ func CalculateNextOccurenceDate(startDate time.Time, frequency domain.RecurringE
 			fmt.Errorf("Invalid frequency: %s", frequency)
 	}
 }
+
+func StringToLowerCase(text string)string{
+	return StringToLowerCase(text)
+}

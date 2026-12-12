@@ -73,7 +73,7 @@ func SeedBudget() []domain.Budget {
 			if !scanner.Scan() {
 				return budgets
 			}
-			budget.BudgetDescription = scanner.Text()
+			budget.BudgetDescription = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Printf("Select budget period: ")
 			for {
@@ -96,8 +96,7 @@ func SeedBudget() []domain.Budget {
 				}
 				break
 			}
-			budget.CreatedAt = time.Now()
-			budget.UpdatedAt = time.Now()
+			
 
 			fmt.Print("Enter budget start date (YYYY-MM-DD): ")
 			if !scanner.Scan() {

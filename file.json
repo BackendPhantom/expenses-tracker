@@ -1,5 +1,5 @@
 {
-	"schema_version": 12,
+	"schema_version": 14,
 	"categories": [
 		{
 			"id": "186436f1-da9a-4436-826b-98c6b9836700",
@@ -14,6 +14,13 @@
 			"decription": "for drinks only",
 			"isArchived": false,
 			"createdAt": "2026-12-10T12:43:52.027710432+01:00"
+		},
+		{
+			"id": "075ac96e-3259-4c0a-a408-77680a4b2960",
+			"name": "transportation",
+			"decription": "dkehsiwdsahs",
+			"isArchived": false,
+			"createdAt": "2026-12-11T19:55:09.135225842+01:00"
 		}
 	],
 	"expenses": [

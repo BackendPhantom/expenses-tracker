@@ -37,13 +37,23 @@ func SeedCategory() []domain.Category {
 			if !scanner.Scan() {
 				return categories
 			}
-			category.Name = scanner.Text()
+			category.Name = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Print("Enter Description: ")
 			if !scanner.Scan() {
 				return categories
 			}
-			category.Description = scanner.Text()
+			category.Description = utils.StringToLowerCase(scanner.Text())
+			fmt.Println("Is this category active. \n Yes/No: ")
+			isActiveChoice := utils.Menu("Is Active Choice","Yes", "No")
+			switch isActiveChoice{
+			case "1":
+				category.IsArchived = true
+			case "2":
+				category.IsArchived = false
+			default:
+				fmt.Println("Invalid Option")
+			}
 			categories = append(categories, category)
 			fmt.Println("Category Created Successfully")
 
