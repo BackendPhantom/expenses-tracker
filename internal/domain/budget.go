@@ -14,6 +14,7 @@ const (
 
 type Budget struct {
 	ID                uuid.UUID    `json:"id"`
+	Name              string       `json:"name"`
 	AmountSubunit     int64        `json:"amountSubunit"`
 	BudgetDescription string       `json:"budgetDesc"`
 	CategoryId        *uuid.UUID   `json:"categoryId"`
@@ -25,7 +26,7 @@ type Budget struct {
 }
 
 type BudgetSummary struct {
-	BudgetID               int
+	BudgetID               uuid.UUID
 	PeriodStartDate        time.Time
 	PeriodEndDate          time.Time
 	AmountSubunitLimit     int

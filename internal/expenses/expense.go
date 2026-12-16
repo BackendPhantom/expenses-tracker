@@ -4,11 +4,11 @@ import (
 	"bufio"
 	"expensetracker/internal/category"
 	"expensetracker/internal/domain"
-	"expensetracker/internal/storage"
 	"expensetracker/internal/utils"
 	"fmt"
-	"os"
+	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -38,6 +38,7 @@ func CreateExpenses(expense ...domain.Expense) []domain.Expense {
 		exp.UpdatedAt = time.Now()
 		created = append(created, exp)
 	}
+
 	return created
 }
 
@@ -63,27 +64,38 @@ func GetExpenseAllocations(state domain.State) []domain.ExpenseAllocation {
 	return state.Allocations
 }
 
-func SeedRecurringExpense() []domain.RecurringExpense {
-	scanner := bufio.NewScanner(os.Stdin)
+func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.RecurringExpense {
+
 	var recurringExpenses []domain.RecurringExpense
+	var recurringExpense domain.RecurringExpense
+
+	categories := category.GetCategories(state)
+	var categoryOption []string
+	for _, cat := range categories {
+
+		categoryOption = append(categoryOption, cat.Name)
+	}
 	for {
-		choice := utils.Menu("Recurring Expense Menu", "Add RecurringExpense", "Finish")
+		choice := utils.Menu(scanner, "Recurring Expense Menu", "Add Recurring Expense", "Finish")
 		switch choice {
 		case "1":
-			var recurringExpense domain.RecurringExpense
-			state, err := storage.LoadState()
-			if err != nil {
-				panic(err)
+
+			fmt.Printf("Enter Recurring Expense Name: ")
+			if !scanner.Scan() {
+				return recurringExpenses
 			}
-			categories := category.GetCategories(state)
+			if len(strings.TrimSpace(scanner.Text())) == 0 {
+				fmt.Println("Recurring expense name cannot be empty")
+				continue
+			}
+			recurringExpense.Name = utils.StringToLowerCase(scanner.Text())
+
 			if len(categories) == 0 {
 				fmt.Println("No categories avaliable. Create a category first")
+				continue
 			}
-			var categoryOption []string
-			for _, cat := range categories {
-				categoryOption = append(categoryOption, cat.Name)
-			}
-			categoryChoice := utils.Menu("List of Categories", categoryOption...)
+
+			categoryChoice := utils.Menu(scanner, "List of Categories", categoryOption...)
 			choice, err := strconv.Atoi(categoryChoice)
 			if err != nil || choice < 1 || choice > len(categories) {
 				fmt.Println("Invalid Selection")
@@ -110,7 +122,7 @@ func SeedRecurringExpense() []domain.RecurringExpense {
 
 			fmt.Printf("Is the recurringexpense active")
 			for {
-				isActiveChoice := utils.Menu("Active Menu", "True", "False")
+				isActiveChoice := utils.Menu(scanner, "Active Menu", "True", "False")
 				switch isActiveChoice {
 				case "1":
 					recurringExpense.IsActive = true
@@ -127,7 +139,7 @@ func SeedRecurringExpense() []domain.RecurringExpense {
 			if recurringExpense.IsActive == true {
 				fmt.Printf("Select expense period: ")
 				for {
-					freqChoice := utils.Menu("Frequency Choice Menu", "Daily", "Weekly", "Monthly", "Yearly")
+					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Daily", "Weekly", "Monthly", "Yearly")
 					switch freqChoice {
 					case "1":
 						recurringExpense.Frequency = domain.DailyRecurring
@@ -181,67 +193,96 @@ func SeedRecurringExpense() []domain.RecurringExpense {
 	}
 }
 
-func SeedExpenses() []domain.Expense {
-	scanner := bufio.NewScanner(os.Stdin)
+func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domain.ExpenseData) {
 
-	var expenses []domain.Expense
+	recurringExpense := GetRecurringExpenses(state)
+
+	var recurringExpenseOption []string
+	for _, recExp := range recurringExpense {
+		recurringExpenseOption = append(recurringExpenseOption, recExp.Name)
+	}
 
 	for {
-		choice := utils.Menu("Expense Menu", "Add Expense", "Exit")
+		choice := utils.Menu(scanner, "Expense Menu", "Add Expense", "Exit")
 		switch choice {
 		case "1":
 			var expense domain.Expense
-			state, err := storage.LoadState()
-			if err != nil {
-				panic(err)
-			}
-			recurringExpense := GetRecurringExpenses(state)
-			if len(recurringExpense) == 0 {
-				fmt.Println("No recurring Expense.")
-			}
-			var recurringExpenseOption []string
-			for _, recExp := range recurringExpense {
-				recurringExpenseOption = append(recurringExpenseOption, recExp.ID.String())
-			}
-			recurringExpeneChoice := utils.Menu("List of recurring expense", recurringExpenseOption...)
-			choice, err := strconv.Atoi(recurringExpeneChoice)
-			if err != nil || choice < 1 || choice > len(recurringExpense) {
-				fmt.Println("Invalid Selection")
-				continue
-			}
-			selectedRecurringExpense := recurringExpense[choice-1]
-			expense.RecurringExpenseID = &selectedRecurringExpense.ID
 
-			fmt.Printf("Enter Expense Amount in Kobo: ")
+			fmt.Printf("Enter Expense Title: ")
 			if !scanner.Scan() {
-				return expenses
+				return expenseData
 			}
-			expense.AmountSubunit, err = strconv.ParseInt(scanner.Text(), 10, 64)
-			if err != nil {
-				fmt.Println("Invalid Interger")
+			if len(strings.TrimSpace(scanner.Text())) == 0 {
+				fmt.Println("Expense title cannot be empty")
 				continue
 			}
+			expense.Title = utils.StringToLowerCase(scanner.Text())
+
+			isRecurring := utils.Menu(scanner, "Is Recurring Expense", "True", "False")
+
+			switch isRecurring {
+			case "1":
+
+				if len(recurringExpense) == 0 {
+					fmt.Println("No recurring Expense.")
+					continue
+				}
+				recurringExpeneChoice := utils.Menu(scanner, "List of recurring expense", recurringExpenseOption...)
+				choice, err := strconv.Atoi(recurringExpeneChoice)
+				if err != nil || choice < 1 || choice > len(recurringExpense) {
+					fmt.Println("Invalid Selection")
+					continue
+				}
+				selectedRecurringExpense := recurringExpense[choice-1]
+				expense.RecurringExpenseID = &selectedRecurringExpense.ID
+			case "2":
+				expense.RecurringExpenseID = nil
+			default:
+				fmt.Println("Invalid option. Try Again")
+				continue
+			}
+
+			fmt.Printf("Enter Expense Amount in Naira: ")
+			if !scanner.Scan() {
+				return expenseData
+			}
+			amountNaira, err := strconv.ParseFloat(scanner.Text(), 10)
+			decimaPlaces := amountNaira * 100
+
+			if err != nil || decimaPlaces != math.Trunc(decimaPlaces) {
+				fmt.Println("Invalid amount. Please enter a valid number.")
+				continue
+			}
+			expense.AmountSubunit = utils.SavetoKobo(amountNaira)
 
 			fmt.Printf("Enter Expense Description: ")
 			if !scanner.Scan() {
-				return expenses
+				return expenseData
 			}
 			expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Printf("Enter expense date (YYYY-MM-DD): ")
 			if !scanner.Scan() {
-				return expenses
+				return expenseData
 			}
 			startDate, err := time.Parse("2006-01-02", scanner.Text())
 			if err != nil {
 				fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
 				continue
 			}
+			if startDate.Before(time.Now()) {
+				fmt.Println("Start date cannot be in the past")
+				continue
+			}
 			expense.Date = startDate
-			expenses = append(expenses, expense)
+			createdExpense := CreateExpenses(expense)[0]
+			expenseData.Expenses = append(expenseData.Expenses, createdExpense)
+			expensesAllocation := SeedExpensesAllocation(scanner, state, createdExpense)
+			expenseData.ExpenseAllocation = append(expenseData.ExpenseAllocation, expensesAllocation...)
+
 		case "2":
 			fmt.Println("Added Expense Successfully")
-			return CreateExpenses(expenses...)
+			return expenseData
 		default:
 			fmt.Println("Invalid option. Try Again")
 		}
@@ -253,66 +294,67 @@ func SeedExpenses() []domain.Expense {
 
 }
 
-func SeedExpensesAllocation() []domain.ExpenseAllocation {
-	scanner := bufio.NewScanner(os.Stdin)
+func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses domain.Expense) []domain.ExpenseAllocation {
 	var allocations []domain.ExpenseAllocation
+	var allocation domain.ExpenseAllocation
+	categories := category.GetCategories(state)
+
+	var categoriesOption []string
+
+	for _, cat := range categories {
+		categoriesOption = append(categoriesOption, cat.Name)
+	}
 
 	for {
-		choices := utils.Menu("Expenses Allocation Menu", "Add Expenses", "Exit")
+		choices := utils.Menu(scanner, "Expenses Allocation Menu", "Create Expenses Allocation", "Exit")
 		switch choices {
 		case "1":
-			var allocation domain.ExpenseAllocation
-			state, err := storage.LoadState()
-			if err != nil {
-				panic(err)
-			}
-			categories := category.GetCategories(state)
-			expenses := GetExpenses(state)
 
-			if len(categories) == 0 || len(expenses) == 0 {
-				fmt.Println("No valid categoriesor expenses")
-			}
-
-			var expensesOption []string
-			var categoriesOption []string
-
-			for _, exp := range expenses {
-				expensesOption = append(expensesOption, exp.ID.String())
-			}
-			expensesChoice := utils.Menu("List of Expense", expensesOption...)
-			expenseChoice, expErr := strconv.Atoi(expensesChoice)
-			if expErr != nil || expenseChoice < 1 || expenseChoice > len(expenses) {
-				fmt.Println("Invalid Selection")
+			if len(categories) == 0 {
+				fmt.Println("No valid categories exist.")
 				continue
 			}
-			selectedExpense := expenses[expenseChoice-1]
+			categoriesChoice := utils.Menu(scanner, "List of Categories", categoriesOption...)
 
-			for _, cat := range categories {
-				categoriesOption = append(categoriesOption, cat.Name)
-			}
-			categoriesChoice := utils.Menu("List of Categories", categoriesOption...)
 			categoryChoice, catErr := strconv.Atoi(categoriesChoice)
 			if catErr != nil || categoryChoice < 1 || categoryChoice > len(categories) {
 				fmt.Println("Invalid Selection")
 				continue
 			}
 			selectedCategory := categories[categoryChoice-1]
+			allocation.CategoryID = selectedCategory.ID
 
-			allocation.ExpenseID = selectedExpense.ID
-			allocation.CategoryID = &selectedCategory.ID
+			allocation.ExpenseID = expenses.ID
 
 			fmt.Printf("Enter Allocation Amount in Kobo: ")
 			if !scanner.Scan() {
 				return allocations
 			}
-			allocation.AmountSubunit, err = strconv.ParseInt(scanner.Text(), 10, 64)
+			amount, err := strconv.ParseInt(scanner.Text(), 10, 64)
 			if err != nil {
 				fmt.Println("Invalid Interger")
 				continue
 			}
+			allocation.AmountSubunit = amount
+			allocationAmounts := []int64{allocation.AmountSubunit}
+			for _, existingAllocation := range state.Allocations {
+				if existingAllocation.ExpenseID == expenses.ID {
+					allocationAmounts = append(allocationAmounts, existingAllocation.AmountSubunit)
+				}
+			}
+			for _, pendingAllocation := range allocations {
+				if pendingAllocation.ExpenseID == expenses.ID {
+					allocationAmounts = append(allocationAmounts, pendingAllocation.AmountSubunit)
+				}
+			}
+			if err := utils.ValidateExpenseAllocation(expenses.AmountSubunit, allocationAmounts...); err != nil {
+				fmt.Println(err)
+				continue
+			}
 			allocations = append(allocations, allocation)
+
 		case "2":
-			fmt.Println("Added Allocations Successfully")
+			fmt.Println("Expense Allocation Created:")
 			return CreateExpenseAllocations(allocations...)
 		default:
 			fmt.Println("Invalid option. Try Again")
