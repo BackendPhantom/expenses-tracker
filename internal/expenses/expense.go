@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"expensetracker/internal/category"
 	"expensetracker/internal/domain"
+	// "expensetracker/internal/storage"
 	"expensetracker/internal/utils"
 	"fmt"
 	"math"
@@ -67,7 +68,6 @@ func GetExpenseAllocations(state domain.State) []domain.ExpenseAllocation {
 func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.RecurringExpense {
 
 	var recurringExpenses []domain.RecurringExpense
-	var recurringExpense domain.RecurringExpense
 
 	categories := category.GetCategories(state)
 	var categoryOption []string
@@ -76,6 +76,7 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 		categoryOption = append(categoryOption, cat.Name)
 	}
 	for {
+		var recurringExpense domain.RecurringExpense
 		choice := utils.Menu(scanner, "Recurring Expense Menu", "Add Recurring Expense", "Finish")
 		switch choice {
 		case "1":
@@ -103,24 +104,26 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 			}
 			selectedcategory := categories[choice-1]
 			recurringExpense.CategoryID = selectedcategory.ID
-			fmt.Printf("Enter Amount in Kobo: ")
+			fmt.Printf("Enter Expense Amount in Naira: ")
 			if !scanner.Scan() {
 				return recurringExpenses
 			}
-			amount, err := strconv.ParseInt(scanner.Text(), 10, 64)
-			if err != nil {
-				fmt.Println("Invalid Input. Please input a valid number")
+			amountNaira, err := strconv.ParseFloat(scanner.Text(), 10)
+			decimaPlaces := amountNaira * 100
+
+			if err != nil || decimaPlaces != math.Trunc(decimaPlaces) {
+				fmt.Println("Invalid amount. Please enter a valid number.")
 				continue
 			}
-			recurringExpense.AmountSubunit = amount
+			recurringExpense.AmountSubunit = utils.SavetoKobo(amountNaira)
 
-			fmt.Printf("Enter Recurringexpense description: ")
+			fmt.Printf("Enter Recurring expense description: ")
 			if !scanner.Scan() {
 				return recurringExpenses
 			}
 			recurringExpense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
-			fmt.Printf("Is the recurringexpense active")
+			fmt.Printf("Is the recurring expense active")
 			for {
 				isActiveChoice := utils.Menu(scanner, "Active Menu", "True", "False")
 				switch isActiveChoice {
@@ -165,6 +168,11 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 					fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
 					continue
 				}
+
+				if utils.ValidateAfterToday(startDate) {
+					fmt.Println("Expense date cannot be in the future")
+					continue
+				}
 				recurringExpense.StartDate = &startDate
 				recurringExpense.EndDate = nil
 				nextDate, err := utils.CalculateNextOccurenceDate(startDate, recurringExpense.Frequency)
@@ -175,8 +183,48 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 				recurringExpense.NextOccurrenceDate = &nextDate
 
 			} else {
-				endDate := time.Now()
-				recurringExpense.StartDate = nil
+				fmt.Print("Enter recurring expense start date (YYYY-MM-DD): ")
+				if !scanner.Scan() {
+					return recurringExpenses
+				}
+				startDate, startErr := time.Parse("2006-01-02", scanner.Text())
+				if startErr != nil {
+					fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
+					continue
+				}
+				fmt.Print("Enter recurring expense end date (YYYY-MM-DD): ")
+				if !scanner.Scan() {
+					return recurringExpenses
+				}
+				endDate, endErr := time.Parse("2006-01-02", scanner.Text())
+				if endErr != nil {
+					fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
+					continue
+				}
+				if err := utils.ValidateRecurringEndDate(startDate, endDate); err != nil {
+					fmt.Println(err)
+					continue
+				}
+				fmt.Printf("Select expense period: ")
+				for {
+					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Daily", "Weekly", "Monthly", "Yearly")
+					switch freqChoice {
+					case "1":
+						recurringExpense.Frequency = domain.DailyRecurring
+					case "2":
+						recurringExpense.Frequency = domain.WeeklyRecurring
+					case "3":
+						recurringExpense.Frequency = domain.MonthlyRecurring
+					case "4":
+						recurringExpense.Frequency = domain.YearlyRecurring
+					default:
+						fmt.Println("Invalid Period choice")
+						continue
+					}
+					break
+				}
+
+				recurringExpense.StartDate = &startDate
 				recurringExpense.EndDate = &endDate
 				recurringExpense.NextOccurrenceDate = nil
 			}
@@ -203,10 +251,10 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 	}
 
 	for {
+		var expense domain.Expense
 		choice := utils.Menu(scanner, "Expense Menu", "Add Expense", "Exit")
 		switch choice {
 		case "1":
-			var expense domain.Expense
 
 			fmt.Printf("Enter Expense Title: ")
 			if !scanner.Scan() {
@@ -235,46 +283,77 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 				}
 				selectedRecurringExpense := recurringExpense[choice-1]
 				expense.RecurringExpenseID = &selectedRecurringExpense.ID
+				expense.AmountSubunit = selectedRecurringExpense.AmountSubunit
+				expense.ExpenseDescription = selectedRecurringExpense.ExpenseDescription
+				if selectedRecurringExpense.StartDate == nil {
+					fmt.Println("This recurring expense has no valid start date")
+					continue
+				}
+				fmt.Print("Enter expense date (YYYY-MM-DD): ")
+				if !scanner.Scan() {
+					return expenseData
+				}
+				startDate, err := time.Parse("2006-01-02", scanner.Text())
+				if err != nil {
+					fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
+					continue
+				}
+
+				if utils.ValidateAfterToday(startDate) {
+					fmt.Println("Expense date cannot be in the future")
+					continue
+				}
+				if startDate.Before(*selectedRecurringExpense.StartDate) {
+					fmt.Println("Expense date cannot be before the recurring expense start date")
+					continue
+				}
+
+				if !selectedRecurringExpense.IsActive &&
+					selectedRecurringExpense.EndDate != nil &&
+					startDate.After(*selectedRecurringExpense.EndDate) {
+					fmt.Println("Expense date cannot be after the recurring expense end date")
+					continue
+				}
+				expense.Date = startDate
 			case "2":
 				expense.RecurringExpenseID = nil
+				fmt.Printf("Enter Expense Amount in Naira: ")
+				if !scanner.Scan() {
+					return expenseData
+				}
+				amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
+
+				if err != nil || amountNaira <= 0 || math.Trunc(amountNaira*100) != amountNaira*100 {
+					fmt.Println("Invalid amount.")
+					continue
+				}
+				expense.AmountSubunit = utils.SavetoKobo(amountNaira)
+
+				fmt.Printf("Enter Expense Description: ")
+				if !scanner.Scan() {
+					return expenseData
+				}
+				expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
+
+				fmt.Printf("Enter expense date (YYYY-MM-DD): ")
+				if !scanner.Scan() {
+					return expenseData
+				}
+				startDate, err := time.Parse("2006-01-02", scanner.Text())
+				if err != nil {
+					fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
+					continue
+				}
+				if utils.ValidateAfterToday(startDate) {
+					fmt.Println("Expense date cannot be in the future")
+					continue
+				}
+				expense.Date = startDate
+
 			default:
 				fmt.Println("Invalid option. Try Again")
 				continue
 			}
-
-			fmt.Printf("Enter Expense Amount in Naira: ")
-			if !scanner.Scan() {
-				return expenseData
-			}
-			amountNaira, err := strconv.ParseFloat(scanner.Text(), 10)
-			decimaPlaces := amountNaira * 100
-
-			if err != nil || decimaPlaces != math.Trunc(decimaPlaces) {
-				fmt.Println("Invalid amount. Please enter a valid number.")
-				continue
-			}
-			expense.AmountSubunit = utils.SavetoKobo(amountNaira)
-
-			fmt.Printf("Enter Expense Description: ")
-			if !scanner.Scan() {
-				return expenseData
-			}
-			expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
-
-			fmt.Printf("Enter expense date (YYYY-MM-DD): ")
-			if !scanner.Scan() {
-				return expenseData
-			}
-			startDate, err := time.Parse("2006-01-02", scanner.Text())
-			if err != nil {
-				fmt.Println("Invalid date format. Please use YYYY-MM-DD format")
-				continue
-			}
-			if startDate.Before(time.Now()) {
-				fmt.Println("Start date cannot be in the past")
-				continue
-			}
-			expense.Date = startDate
 			createdExpense := CreateExpenses(expense)[0]
 			expenseData.Expenses = append(expenseData.Expenses, createdExpense)
 			expensesAllocation := SeedExpensesAllocation(scanner, state, createdExpense)
@@ -296,7 +375,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 
 func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses domain.Expense) []domain.ExpenseAllocation {
 	var allocations []domain.ExpenseAllocation
-	var allocation domain.ExpenseAllocation
+
 	categories := category.GetCategories(state)
 
 	var categoriesOption []string
@@ -304,37 +383,64 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 	for _, cat := range categories {
 		categoriesOption = append(categoriesOption, cat.Name)
 	}
+	categoriesOption = append(categoriesOption, "Not Available")
 
 	for {
+		var allocation domain.ExpenseAllocation
 		choices := utils.Menu(scanner, "Expenses Allocation Menu", "Create Expenses Allocation", "Exit")
 		switch choices {
 		case "1":
 
-			if len(categories) == 0 {
-				fmt.Println("No valid categories exist.")
+			hasCategory := utils.Menu(
+				scanner,
+				"Allocation Has Category",
+				"True",
+				"False",
+			)
+
+			switch hasCategory {
+			case "1":
+				var selectedCategory *domain.Category
+
+				updatedState, selectedCategory, err := category.SelectOrCreateAllocationCategory(
+					scanner,
+					state,
+				)
+
+				if err != nil {
+					fmt.Println(err)
+					continue
+				}
+
+				state = updatedState
+
+				if selectedCategory != nil {
+					allocation.CategoryID = &selectedCategory.ID
+				} else {
+					allocation.CategoryID = nil
+				}
+
+			case "2":
+				allocation.CategoryID = nil
+
+			default:
+				fmt.Println("Invalid option. Try Again")
 				continue
 			}
-			categoriesChoice := utils.Menu(scanner, "List of Categories", categoriesOption...)
-
-			categoryChoice, catErr := strconv.Atoi(categoriesChoice)
-			if catErr != nil || categoryChoice < 1 || categoryChoice > len(categories) {
-				fmt.Println("Invalid Selection")
-				continue
-			}
-			selectedCategory := categories[categoryChoice-1]
-			allocation.CategoryID = selectedCategory.ID
-
 			allocation.ExpenseID = expenses.ID
 
-			fmt.Printf("Enter Allocation Amount in Kobo: ")
+			fmt.Printf("Enter Expense Amount in Naira: ")
 			if !scanner.Scan() {
 				return allocations
 			}
-			amount, err := strconv.ParseInt(scanner.Text(), 10, 64)
-			if err != nil {
-				fmt.Println("Invalid Interger")
+			amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
+
+			if err != nil || amountNaira <= 0 || math.Trunc(amountNaira*100) != amountNaira*100 {
+				fmt.Println("Invalid amount.")
 				continue
 			}
+			amount := utils.SavetoKobo(amountNaira)
+
 			allocation.AmountSubunit = amount
 			allocationAmounts := []int64{allocation.AmountSubunit}
 			for _, existingAllocation := range state.Allocations {
@@ -354,6 +460,27 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 			allocations = append(allocations, allocation)
 
 		case "2":
+			var totalAllocated int64
+
+			for _, existingAllocation := range state.Allocations {
+				if existingAllocation.ExpenseID == expenses.ID {
+					totalAllocated += existingAllocation.AmountSubunit
+				}
+			}
+
+			for _, pendingAllocation := range allocations {
+				totalAllocated += pendingAllocation.AmountSubunit
+			}
+
+			if totalAllocated != expenses.AmountSubunit {
+				fmt.Printf(
+					"Allocations total %d; they must equal %d\n",
+					totalAllocated,
+					expenses.AmountSubunit,
+				)
+				continue
+			}
+
 			fmt.Println("Expense Allocation Created:")
 			return CreateExpenseAllocations(allocations...)
 		default:

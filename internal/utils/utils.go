@@ -48,6 +48,7 @@ func ValidateExpenseAllocation(expenseAmount int64, totalAllocationAmount ...int
 	if expenseAmount <= 0 {
 		return fmt.Errorf("Expense amount must be greater than zero")
 	}
+
 	var totalAllocated int64
 	for _, allocation := range totalAllocationAmount {
 		if allocation <= 0 {
@@ -57,13 +58,37 @@ func ValidateExpenseAllocation(expenseAmount int64, totalAllocationAmount ...int
 	}
 
 	if totalAllocated > expenseAmount {
-		return fmt.Errorf("Total allocation amount (%d) exceeds the expense amount (%d)", totalAllocated, expenseAmount)
+		return fmt.Errorf(
+			"Total allocation amount (%d) exceeds the expense amount (%d)",
+			totalAllocated,
+			expenseAmount,
+		)
 	}
 	return nil
+
+	// 122232300
+	// 1234500
+
+	// 1222200
+	// 12300
 }
 
 func SavetoKobo(amount float64) int64 {
 	return int64(math.Round(amount * 100))
 }
 
+func ValidateAfterToday(expenseDate time.Time) bool {
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	expenseDay := time.Date(expenseDate.Year(), expenseDate.Month(), expenseDate.Day(), 0, 0, 0, 0, expenseDate.Location())
+
+	return expenseDay.After(today)
+}
+
+func ValidateRecurringEndDate(startDate time.Time, endDate time.Time) error {
+	if endDate.Before(startDate) {
+		return fmt.Errorf("End date cannot be before start date")
+	}
+	return nil
+}
 

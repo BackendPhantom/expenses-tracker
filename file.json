@@ -4,16 +4,34 @@
 		{
 			"id": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
 			"name": "food expense",
-			"decription": "for food and anything food related",
-			"isArchived": false,
-			"createdAt": "2026-12-12T22:44:57.328585824+01:00"
+			"description": "for food and anything food related",
+			"is_archived": false,
+			"created_at": "2026-12-12T22:44:57.328585824+01:00",
+			"updated_at": "0001-01-01T00:00:00Z"
 		},
 		{
 			"id": "aa22e8e5-553b-4a78-b597-7e37b745ddef",
-			"name": "clothes",
-			"decription": "for clothes",
-			"isArchived": false,
-			"createdAt": "2026-12-14T13:21:21.265060674+01:00"
+			"name": "games",
+			"description": "for gaming and what not",
+			"is_archived": false,
+			"created_at": "2026-12-14T13:21:21.265060674+01:00",
+			"updated_at": "2026-12-16T14:55:59.770842483+01:00"
+		},
+		{
+			"id": "416e4434-d14d-4096-a706-256faf54f451",
+			"name": "subscription",
+			"description": "for subscription",
+			"is_archived": false,
+			"created_at": "2026-12-18T12:43:45.172002488+01:00",
+			"updated_at": "2026-12-18T12:43:45.172003321+01:00"
+		},
+		{
+			"id": "6824ed06-d450-483b-9016-b89865c5c9c3",
+			"name": "des",
+			"description": "waed",
+			"is_archived": false,
+			"created_at": "2026-12-18T13:23:18.889239558+01:00",
+			"updated_at": "2026-12-18T13:23:18.889240175+01:00"
 		}
 	],
 	"expenses": [
@@ -56,6 +74,26 @@
 			"date": "2027-01-01T00:00:00Z",
 			"createdAt": "2026-12-15T23:06:01.760352133+01:00",
 			"updatedAt": "2026-12-15T23:06:01.760352743+01:00"
+		},
+		{
+			"id": "3ee4f647-c21d-4642-b084-8ce9d3898f05",
+			"recurringExpense": null,
+			"title": "ese",
+			"amountSubunit": 1234500,
+			"expenseDesc": "wqq",
+			"date": "2002-01-01T00:00:00Z",
+			"createdAt": "2026-12-18T11:15:51.167155537+01:00",
+			"updatedAt": "2026-12-18T11:15:51.16715588+01:00"
+		},
+		{
+			"id": "ff08a37c-98ce-4f31-8cb5-924ebe5b82a7",
+			"recurringExpense": "bd01fae4-5637-43df-865d-6b248b16d740",
+			"title": "ews",
+			"amountSubunit": 43300,
+			"expenseDesc": "sdd",
+			"date": "2026-12-17T00:00:00Z",
+			"createdAt": "2026-12-18T13:28:25.411599138+01:00",
+			"updatedAt": "2026-12-18T13:28:25.411599744+01:00"
 		}
 	],
 	"allocations": [
@@ -66,6 +104,30 @@
 			"amountSubunit": 342,
 			"createdAt": "2026-12-15T23:06:23.010899632+01:00",
 			"updatedAt": "2026-12-15T23:06:23.010900227+01:00"
+		},
+		{
+			"id": "a98bd8cd-a24a-4a5e-8891-ee8a421516f7",
+			"expenseId": "3ee4f647-c21d-4642-b084-8ce9d3898f05",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"amountSubunit": 123400,
+			"createdAt": "2026-12-18T11:22:08.362296179+01:00",
+			"updatedAt": "2026-12-18T11:22:08.362297536+01:00"
+		},
+		{
+			"id": "e3d1210c-8b7c-4400-b6f6-c3d948dabb87",
+			"expenseId": "3ee4f647-c21d-4642-b084-8ce9d3898f05",
+			"categoryId": null,
+			"amountSubunit": 1111100,
+			"createdAt": "2026-12-18T11:22:08.362308782+01:00",
+			"updatedAt": "2026-12-18T11:22:08.362309061+01:00"
+		},
+		{
+			"id": "7da7b04a-1b32-4651-9228-48e367cfd9f3",
+			"expenseId": "ff08a37c-98ce-4f31-8cb5-924ebe5b82a7",
+			"categoryId": "1a71a72e-ca8a-4cfc-b6dc-812f4c99017d",
+			"amountSubunit": 43300,
+			"createdAt": "2026-12-18T13:29:06.357810794+01:00",
+			"updatedAt": "2026-12-18T13:29:06.357811445+01:00"
 		}
 	],
 	"budgets": [
@@ -82,5 +144,76 @@
 			"updatedAt": "2026-12-14T15:00:19.074899951+01:00"
 		}
 	],
-	"recurring_expenses": []
+	"recurring_expenses": [
+		{
+			"id": "92a8ceb1-7deb-4dcd-ad2f-814a4b65235d",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"name": "dhdfh",
+			"amountSubunit": 5400,
+			"expenseDesc": "sfds",
+			"freq": "yearly",
+			"isActive": false,
+			"createdAt": "2026-12-16T14:00:26.794119445+01:00",
+			"updatedAt": "2026-12-16T14:00:26.794119957+01:00",
+			"startDate": null,
+			"nextDate": null,
+			"endDate": "2026-12-16T13:59:48.635927673+01:00"
+		},
+		{
+			"id": "b7780a36-e241-4f63-ad4d-a5ce0c5f359e",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"name": "e",
+			"amountSubunit": 300,
+			"expenseDesc": "dds",
+			"freq": "weekly",
+			"isActive": true,
+			"createdAt": "2026-12-16T14:03:00.670566636+01:00",
+			"updatedAt": "2026-12-16T14:03:00.670567169+01:00",
+			"startDate": "2026-10-10T00:00:00Z",
+			"nextDate": "2026-10-17T00:00:00Z",
+			"endDate": null
+		},
+		{
+			"id": "bd01fae4-5637-43df-865d-6b248b16d740",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"name": "ffffg",
+			"amountSubunit": 43300,
+			"expenseDesc": "sdd",
+			"freq": "weekly",
+			"isActive": true,
+			"createdAt": "2026-12-16T14:05:37.599839631+01:00",
+			"updatedAt": "2026-12-16T14:05:37.599840169+01:00",
+			"startDate": "2020-10-10T00:00:00Z",
+			"nextDate": "2020-10-17T00:00:00Z",
+			"endDate": null
+		},
+		{
+			"id": "d2c17c88-ac98-40ee-bbe9-d05fd872f5f6",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"name": "wdef",
+			"amountSubunit": 3443300,
+			"expenseDesc": "dsdds",
+			"freq": "daily",
+			"isActive": true,
+			"createdAt": "2026-12-16T14:13:57.812660852+01:00",
+			"updatedAt": "2026-12-16T14:13:57.812661153+01:00",
+			"startDate": "2002-10-10T00:00:00Z",
+			"nextDate": "2002-10-11T00:00:00Z",
+			"endDate": null
+		},
+		{
+			"id": "81962e47-8561-4a3f-a937-df808a8ed553",
+			"categoryId": "bbf4a1f5-6308-45b2-89bc-838af68467a9",
+			"name": "dsds",
+			"amountSubunit": 233200,
+			"expenseDesc": "sdd",
+			"freq": "",
+			"isActive": false,
+			"createdAt": "2026-12-16T14:37:18.13855065+01:00",
+			"updatedAt": "2026-12-16T14:37:18.138551297+01:00",
+			"startDate": "2002-12-31T00:00:00Z",
+			"nextDate": null,
+			"endDate": "2022-12-31T00:00:00Z"
+		}
+	]
 }

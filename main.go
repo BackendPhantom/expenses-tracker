@@ -9,6 +9,7 @@ import (
 	"expensetracker/internal/utils"
 	"fmt"
 	"os"
+	"time"
 )
 
 func main() {
@@ -19,7 +20,7 @@ func main() {
 
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
-		choice := utils.Menu(scanner, "Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Exit")
+		choice := utils.Menu(scanner, "Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Edit Category", "Exit")
 		switch choice {
 		case "1":
 			category := category.SeedCategory(scanner)
@@ -61,16 +62,29 @@ func main() {
 			}
 			fmt.Println("Expense Created:")
 
-		// case "5":
-		// 	expenses := expenses.SeedExpensesAllocation(scanner, state)
-		// 	state.Allocations = append(state.Allocations, expenses...)
-
-		// 	err = storage.File(state)
-		// 	if err != nil {
-		// 		panic(err)
-		// 	}
-		// 	fmt.Println("Expense Allocation Created:")
 		case "5":
+			editedCategory := category.EditCategory(scanner, state)
+
+			found := false
+			for i := range state.Categories {
+				if state.Categories[i].ID == editedCategory.ID {
+					editedCategory.CreatedAt = state.Categories[i].CreatedAt
+					editedCategory.UpdatedAt = time.Now()
+					state.Categories[i] = editedCategory
+					found = true
+					break
+				}
+			}
+
+			if found {
+				if err := storage.File(state); err != nil {
+					panic(err)
+				}
+				fmt.Println("Category Updated:")
+			} else {
+				fmt.Println("Category update cancelled or failed.")
+			}
+		case "6":
 			fmt.Println("Exiting the application.")
 			return
 

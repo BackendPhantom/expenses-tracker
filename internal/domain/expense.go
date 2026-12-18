@@ -16,12 +16,12 @@ type Expense struct {
 }
 
 type ExpenseAllocation struct {
-	ID            uuid.UUID `json:"id"`
-	ExpenseID     uuid.UUID `json:"expenseId"`
-	CategoryID    uuid.UUID `json:"categoryId"`
-	AmountSubunit int64     `json:"amountSubunit"`
-	CreatedAt     time.Time `json:"createdAt"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	ID            uuid.UUID  `json:"id"`
+	ExpenseID     uuid.UUID  `json:"expenseId"`
+	CategoryID    *uuid.UUID `json:"categoryId"`
+	AmountSubunit int64      `json:"amountSubunit"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	UpdatedAt     time.Time  `json:"updatedAt"`
 }
 
 type RecurringExpenseFrequency string
