@@ -6,6 +6,7 @@ type State struct {
 	Expenses          []Expense           `json:"expenses"`
 	Allocations       []ExpenseAllocation `json:"allocations"`
 	Budgets           []Budget            `json:"budgets"`
+	BudgetSummary     []BudgetSummary     `json:"budget_summary"`
 	RecurringExpenses []RecurringExpense  `json:"recurring_expenses"`
 }
 
@@ -16,6 +17,7 @@ func NewState() State {
 		Expenses:          []Expense{},
 		Allocations:       []ExpenseAllocation{},
 		Budgets:           []Budget{},
+		BudgetSummary:     []BudgetSummary{},
 		RecurringExpenses: []RecurringExpense{},
 	}
 }

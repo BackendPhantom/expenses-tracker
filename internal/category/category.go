@@ -147,9 +147,9 @@ func SeedCategory(scanner *bufio.Scanner) []domain.Category {
 				continue
 			}
 			category.Description = utils.StringToLowerCase(scanner.Text())
-			fmt.Println("Is this category active. \n Yes/No: ")
+			fmt.Println("Is this category active? \n Yes/No: ")
 			for {
-				isArchivedChoice := utils.Menu(scanner, "Is Archived Choice", "Yes", "No")
+				isArchivedChoice := utils.Menu(scanner, "Is Category Active?", "Yes", "No")
 				switch isArchivedChoice {
 				case "1":
 					category.IsArchived = false

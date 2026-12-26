@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"expensetracker/internal/category"
 	"expensetracker/internal/domain"
+
 	// "expensetracker/internal/storage"
 	"expensetracker/internal/utils"
 	"fmt"
@@ -108,7 +109,7 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 			if !scanner.Scan() {
 				return recurringExpenses
 			}
-			amountNaira, err := strconv.ParseFloat(scanner.Text(), 10)
+			amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
 			decimaPlaces := amountNaira * 100
 
 			if err != nil || decimaPlaces != math.Trunc(decimaPlaces) {
@@ -142,15 +143,13 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 			if recurringExpense.IsActive == true {
 				fmt.Printf("Select expense period: ")
 				for {
-					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Daily", "Weekly", "Monthly", "Yearly")
+					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Weekly", "Monthly", "Yearly")
 					switch freqChoice {
 					case "1":
-						recurringExpense.Frequency = domain.DailyRecurring
-					case "2":
 						recurringExpense.Frequency = domain.WeeklyRecurring
-					case "3":
+					case "2":
 						recurringExpense.Frequency = domain.MonthlyRecurring
-					case "4":
+					case "3":
 						recurringExpense.Frequency = domain.YearlyRecurring
 					default:
 						fmt.Println("Invalid Period choice")
@@ -207,15 +206,13 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 				}
 				fmt.Printf("Select expense period: ")
 				for {
-					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Daily", "Weekly", "Monthly", "Yearly")
+					freqChoice := utils.Menu(scanner, "Frequency Choice Menu", "Weekly", "Monthly", "Yearly")
 					switch freqChoice {
 					case "1":
-						recurringExpense.Frequency = domain.DailyRecurring
-					case "2":
 						recurringExpense.Frequency = domain.WeeklyRecurring
-					case "3":
+					case "2":
 						recurringExpense.Frequency = domain.MonthlyRecurring
-					case "4":
+					case "3":
 						recurringExpense.Frequency = domain.YearlyRecurring
 					default:
 						fmt.Println("Invalid Period choice")
@@ -458,6 +455,17 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 				continue
 			}
 			allocations = append(allocations, allocation)
+
+			if err := utils.ValidateAllocation(state, allocations); err != nil {
+				allocations = allocations[:len(allocations)-1]
+				fmt.Println(err)
+				continue
+			}
+			if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
+				allocations = allocations[:len(allocations)-1]
+				fmt.Println(err)
+				continue
+			}
 
 		case "2":
 			var totalAllocated int64

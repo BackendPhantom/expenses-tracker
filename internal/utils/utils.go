@@ -23,8 +23,6 @@ func Menu(scanner *bufio.Scanner, title string, options ...string) string {
 
 func CalculateNextOccurenceDate(startDate time.Time, frequency domain.RecurringExpenseFrequency) (time.Time, error) {
 	switch frequency {
-	case domain.DailyRecurring:
-		return startDate.AddDate(0, 0, 1), nil
 	case domain.WeeklyRecurring:
 		return startDate.AddDate(0, 0, 7), nil
 	case domain.MonthlyRecurring:
@@ -91,4 +89,115 @@ func ValidateRecurringEndDate(startDate time.Time, endDate time.Time) error {
 	}
 	return nil
 }
+func ValidateAllocation(state domain.State, allocations []domain.ExpenseAllocation) error {
+	for _, allocation := range allocations {
+		if allocation.AmountSubunit <= 0 {
+			return fmt.Errorf("Allocation amount must be greater than zero")
+		}
 
+		if allocation.CategoryID == nil {
+			continue
+		}
+
+		categoryFound := false
+		for _, category := range state.Categories {
+			if *allocation.CategoryID != category.ID {
+				continue
+			}
+
+			categoryFound = true
+			if category.IsArchived {
+				return fmt.Errorf("Cannot allocate to archived category: %s", category.Name)
+			}
+			break
+		}
+
+		if !categoryFound {
+			return fmt.Errorf("Allocation references an unknown category")
+		}
+	}
+
+	return nil
+}
+
+/*
+First, I have to go through all the existing budgets and check if the category in the new allocation matches the category in any of the budgets. I also have to take the global budget into consideration, which is a budget without a category. If it is a category budget, I only consider allocations that have the same category. But if it is a global budget, I consider all allocations, whether they have a category or not.
+
+Next, I have to check the existing allocations that match the budget and add their amounts together with the new allocations. However, I cannot just add all the existing allocations because I have to take the budget period into consideration. Since each allocation belongs to an expense, I have to get the expense associated with each allocation using its ExpenseID and check the expense date to know if it falls within the budget's start and end dates. I also have to check the date of the new expense to know if its allocations should be included in that budget.
+
+After adding the amounts of all the allocations that match the budget and fall within its date range, I can compare the total with the budget amount. I have to repeat this for every budget because there could be multiple budgets for the same category with different periods. If the total allocation exceeds any of the budgets, I should return a warning to the user.
+*/
+func ValidateAllocationBudget(state domain.State, allocations []domain.ExpenseAllocation, expense domain.Expense) error {
+	for _, budget := range state.Budgets {
+		// Check if the new expense falls within the budget's date range.
+		if expense.Date.Before(budget.StartDate) {
+			fmt.Println("new expense date is before budget start date")
+			continue
+		}
+
+		if budget.EndDate != nil && expense.Date.After(*budget.EndDate) {
+			fmt.Println("expense date is after start date")
+			continue
+		}
+		fmt.Println("expense date is within budget period")
+		var totalAllocation int64
+
+		// Check existing allocations.
+		for _, existingAllocation := range state.Allocations {
+			// If the budget has a category, only count allocations
+			// belonging to that category.
+			if budget.CategoryId != nil {
+				if existingAllocation.CategoryID == nil ||
+					*existingAllocation.CategoryID != *budget.CategoryId {
+					continue
+				}
+			}
+
+			// Find the expense associated with the existing allocation.
+			for _, existingExpense := range state.Expenses {
+				if existingExpense.ID != existingAllocation.ExpenseID {
+					continue
+				}
+
+				// Check if the existing expense falls within the budget dates.
+				if existingExpense.Date.Before(budget.StartDate) {
+					break
+				}
+
+				if budget.EndDate != nil &&
+					existingExpense.Date.After(*budget.EndDate) {
+					break
+				}
+
+				totalAllocation += existingAllocation.AmountSubunit
+				break
+			}
+		}
+
+		// Check the new allocations.
+		for _, allocation := range allocations {
+			// If the budget has a category, only count allocations
+			// belonging to that category.
+			if budget.CategoryId != nil {
+				if allocation.CategoryID == nil ||
+					*allocation.CategoryID != *budget.CategoryId {
+					continue
+				}
+			}
+
+			totalAllocation += allocation.AmountSubunit
+		}
+
+		// Check if the total allocation exceeds the budget.
+		if totalAllocation > budget.AmountSubunit {
+			return fmt.Errorf(
+				"Total allocation amount (%d) exceeds the budget amount (%d) for budget %s",
+				totalAllocation,
+				budget.AmountSubunit,
+				budget.Name,
+			)
+		}
+	}
+
+	return nil
+}
