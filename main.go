@@ -33,8 +33,9 @@ func main() {
 			fmt.Println("Categories Created:")
 
 		case "2":
-			budget := budget.SeedBudget(scanner, state)
-			state.Budgets = append(state.Budgets, budget...)
+			updatedState, budgets := budget.SeedBudget(scanner, state)
+			state = updatedState
+			state.Budgets = append(state.Budgets, budgets...)
 
 			err = storage.File(state)
 			if err != nil {
@@ -52,7 +53,8 @@ func main() {
 			}
 			fmt.Println("Recurring Expense Created:")
 		case "4":
-			expenses := expenses.SeedExpenses(scanner, state)
+			updatedState, expenses := expenses.SeedExpenses(scanner, state)
+			state = updatedState
 			state.Expenses = append(state.Expenses, expenses.Expenses...)
 			state.Allocations = append(state.Allocations, expenses.ExpenseAllocation...)
 

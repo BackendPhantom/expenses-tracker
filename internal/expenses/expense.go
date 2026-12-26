@@ -59,8 +59,24 @@ func CreateExpenseAllocations(expenseAllocation ...domain.ExpenseAllocation) []d
 func GetExpenses(state domain.State) []domain.Expense {
 	return state.Expenses
 }
-func GetRecurringExpenses(state domain.State) []domain.RecurringExpense {
-	return state.RecurringExpenses
+func GetRecurringExpenses(state domain.State, activeExp ...bool) []domain.RecurringExpense {
+	showActive := true
+	if len(activeExp) > 0 {
+		showActive = activeExp[0]
+	}
+	activeRecurringExpenses := make([]domain.RecurringExpense, 0)
+
+	for _, recExp := range state.RecurringExpenses {
+		if len(strings.TrimSpace(recExp.Name)) == 0 {
+			continue
+		}
+		if showActive && !recExp.IsActive {
+			continue
+		}
+		activeRecurringExpenses = append(activeRecurringExpenses, recExp)
+	}
+
+	return activeRecurringExpenses
 }
 func GetExpenseAllocations(state domain.State) []domain.ExpenseAllocation {
 	return state.Allocations
@@ -238,7 +254,8 @@ func SeedRecurringExpense(scanner *bufio.Scanner, state domain.State) []domain.R
 	}
 }
 
-func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domain.ExpenseData) {
+func SeedExpenses(scanner *bufio.Scanner, state domain.State) (domain.State, domain.ExpenseData) {
+	var expenseData domain.ExpenseData
 
 	recurringExpense := GetRecurringExpenses(state)
 
@@ -255,7 +272,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 
 			fmt.Printf("Enter Expense Title: ")
 			if !scanner.Scan() {
-				return expenseData
+				return state, expenseData
 			}
 			if len(strings.TrimSpace(scanner.Text())) == 0 {
 				fmt.Println("Expense title cannot be empty")
@@ -288,7 +305,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 				}
 				fmt.Print("Enter expense date (YYYY-MM-DD): ")
 				if !scanner.Scan() {
-					return expenseData
+					return state, expenseData
 				}
 				startDate, err := time.Parse("2006-01-02", scanner.Text())
 				if err != nil {
@@ -316,7 +333,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 				expense.RecurringExpenseID = nil
 				fmt.Printf("Enter Expense Amount in Naira: ")
 				if !scanner.Scan() {
-					return expenseData
+					return state, expenseData
 				}
 				amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
 
@@ -328,13 +345,13 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 
 				fmt.Printf("Enter Expense Description: ")
 				if !scanner.Scan() {
-					return expenseData
+					return state, expenseData
 				}
 				expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
 				fmt.Printf("Enter expense date (YYYY-MM-DD): ")
 				if !scanner.Scan() {
-					return expenseData
+					return state, expenseData
 				}
 				startDate, err := time.Parse("2006-01-02", scanner.Text())
 				if err != nil {
@@ -352,13 +369,18 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 				continue
 			}
 			createdExpense := CreateExpenses(expense)[0]
+			updatedState, expensesAllocation, allocationComplete := SeedExpensesAllocation(scanner, state, createdExpense)
+			state = updatedState
+			if !allocationComplete {
+				fmt.Println("Expense was not created because its allocations were incomplete.")
+				continue
+			}
 			expenseData.Expenses = append(expenseData.Expenses, createdExpense)
-			expensesAllocation := SeedExpensesAllocation(scanner, state, createdExpense)
 			expenseData.ExpenseAllocation = append(expenseData.ExpenseAllocation, expensesAllocation...)
 
 		case "2":
 			fmt.Println("Added Expense Successfully")
-			return expenseData
+			return state, expenseData
 		default:
 			fmt.Println("Invalid option. Try Again")
 		}
@@ -370,7 +392,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (expenseData domai
 
 }
 
-func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses domain.Expense) []domain.ExpenseAllocation {
+func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses domain.Expense) (domain.State, []domain.ExpenseAllocation, bool) {
 	var allocations []domain.ExpenseAllocation
 
 	categories := category.GetCategories(state)
@@ -428,7 +450,7 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 
 			fmt.Printf("Enter Expense Amount in Naira: ")
 			if !scanner.Scan() {
-				return allocations
+				return state, nil, false
 			}
 			amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
 
@@ -461,10 +483,12 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 				fmt.Println(err)
 				continue
 			}
-			if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
-				allocations = allocations[:len(allocations)-1]
-				fmt.Println(err)
-				continue
+			if allocation.CategoryID != nil {
+				if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
+					allocations = allocations[:len(allocations)-1]
+					// fmt.Println(err)
+					continue
+				}
 			}
 
 		case "2":
@@ -486,11 +510,11 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 					totalAllocated,
 					expenses.AmountSubunit,
 				)
-				continue
+				return state, nil, false
 			}
 
 			fmt.Println("Expense Allocation Created:")
-			return CreateExpenseAllocations(allocations...)
+			return state, CreateExpenseAllocations(allocations...), true
 		default:
 			fmt.Println("Invalid option. Try Again")
 		}

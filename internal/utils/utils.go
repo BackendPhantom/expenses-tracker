@@ -120,23 +120,16 @@ func ValidateAllocation(state domain.State, allocations []domain.ExpenseAllocati
 	return nil
 }
 
-/*
-First, I have to go through all the existing budgets and check if the category in the new allocation matches the category in any of the budgets. I also have to take the global budget into consideration, which is a budget without a category. If it is a category budget, I only consider allocations that have the same category. But if it is a global budget, I consider all allocations, whether they have a category or not.
-
-Next, I have to check the existing allocations that match the budget and add their amounts together with the new allocations. However, I cannot just add all the existing allocations because I have to take the budget period into consideration. Since each allocation belongs to an expense, I have to get the expense associated with each allocation using its ExpenseID and check the expense date to know if it falls within the budget's start and end dates. I also have to check the date of the new expense to know if its allocations should be included in that budget.
-
-After adding the amounts of all the allocations that match the budget and fall within its date range, I can compare the total with the budget amount. I have to repeat this for every budget because there could be multiple budgets for the same category with different periods. If the total allocation exceeds any of the budgets, I should return a warning to the user.
-*/
 func ValidateAllocationBudget(state domain.State, allocations []domain.ExpenseAllocation, expense domain.Expense) error {
 	for _, budget := range state.Budgets {
 		// Check if the new expense falls within the budget's date range.
 		if expense.Date.Before(budget.StartDate) {
-			fmt.Println("new expense date is before budget start date")
+			fmt.Println("expense date is before budget start date")
 			continue
 		}
 
 		if budget.EndDate != nil && expense.Date.After(*budget.EndDate) {
-			fmt.Println("expense date is after start date")
+			fmt.Println("expense date is after end date")
 			continue
 		}
 		fmt.Println("expense date is within budget period")

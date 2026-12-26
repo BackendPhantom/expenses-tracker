@@ -61,7 +61,7 @@ func CalculateBudgetEndDate(startDate time.Time, period domain.BudgetPeriod) (ti
 	}
 }
 
-func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
+func SeedBudget(scanner *bufio.Scanner, state domain.State) (domain.State, []domain.Budget) {
 	var budgets []domain.Budget
 	for {
 		choice := utils.Menu(scanner, "Budet Menu", "Add Budget", "Finish")
@@ -70,7 +70,7 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
 			var budget domain.Budget
 			fmt.Printf("Enter Budget Name: ")
 			if !scanner.Scan() {
-				return budgets
+				return state, budgets
 			}
 			if len(strings.TrimSpace(scanner.Text())) == 0 {
 				fmt.Println("Budget name cannot be empty")
@@ -132,7 +132,7 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
 
 			fmt.Printf("Enter amount in naira: ")
 			if !scanner.Scan() {
-				return budgets
+				return state, budgets
 			}
 
 			amountNaira, err := strconv.ParseFloat(scanner.Text(), 64)
@@ -146,7 +146,7 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
 
 			fmt.Printf("Enter Budget Description: ")
 			if !scanner.Scan() {
-				return budgets
+				return state, budgets
 			}
 			if len(strings.TrimSpace(scanner.Text())) == 0 {
 				fmt.Println("Budget description cannot be empty")
@@ -156,7 +156,7 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
 
 			fmt.Print("Enter budget start date (YYYY-MM-DD): ")
 			if !scanner.Scan() {
-				return budgets
+				return state, budgets
 			}
 			startDate, err := time.ParseInLocation("2006-01-02", scanner.Text(), time.Local)
 			if err != nil {
@@ -177,7 +177,7 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) []domain.Budget {
 
 		case "2":
 			fmt.Println("Fininshed collectng budget.")
-			return CreateBudgets(budgets...)
+			return state, CreateBudgets(budgets...)
 		default:
 			fmt.Println("Invalid option. Try Again")
 		}

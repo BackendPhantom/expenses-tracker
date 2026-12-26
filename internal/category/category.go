@@ -3,7 +3,7 @@ package category
 import (
 	"bufio"
 	"expensetracker/internal/domain"
-	"expensetracker/internal/storage"
+	// "expensetracker/internal/storage"
 	"expensetracker/internal/utils"
 	"fmt"
 	"strconv"
@@ -102,9 +102,9 @@ func SelectOrCreateAllocationCategory(
 			updatedState := state
 			updatedState.Categories = append(updatedState.Categories, newCategory...)
 
-			if err := storage.File(updatedState); err != nil {
-				return state, nil, fmt.Errorf("failed to save category: %w", err)
-			}
+			// if err := storage.File(updatedState); err != nil {
+			// 	return state, nil, fmt.Errorf("failed to save category: %w", err)
+			// }
 
 			state = updatedState
 
