@@ -47,10 +47,7 @@ func GetCategories(state domain.State, archivedCat ...bool) []domain.Category {
 
 	return activeCategories
 }
-func SelectOrCreateAllocationCategory(
-	scanner *bufio.Scanner,
-	state domain.State,
-) (domain.State, *domain.Category, error) {
+func SelectOrCreateAllocationCategory(scanner *bufio.Scanner, state domain.State) (domain.State, *domain.Category, error) {
 
 	for {
 		categories := GetCategories(state)
@@ -92,7 +89,7 @@ func SelectOrCreateAllocationCategory(
 
 		switch createCategoryChoice {
 		case "1":
-			newCategory := SeedCategory(scanner)
+			newCategory := SeedCategory(scanner ,state)
 
 			if len(newCategory) == 0 {
 				fmt.Println("No category was created.")
@@ -121,7 +118,7 @@ func SelectOrCreateAllocationCategory(
 	}
 }
 
-func SeedCategory(scanner *bufio.Scanner) []domain.Category {
+func SeedCategory(scanner *bufio.Scanner, state domain.State) []domain.Category {
 	var categories []domain.Category
 	for {
 		choice := utils.Menu(scanner, "Category Menu", "Add Category", "Finish")
@@ -135,6 +132,12 @@ func SeedCategory(scanner *bufio.Scanner) []domain.Category {
 			if len(strings.TrimSpace(scanner.Text())) == 0 {
 				fmt.Println("Category name cannot be empty")
 				continue
+			}
+			for _, existingCategory := range state.Categories {
+				if strings.EqualFold(existingCategory.Name, scanner.Text()) {
+					fmt.Println("Category name already exists. Please enter a different name.")
+					continue
+				}
 			}
 			category.Name = utils.StringToLowerCase(scanner.Text())
 

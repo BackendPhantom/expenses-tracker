@@ -347,6 +347,10 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (domain.State, dom
 				if !scanner.Scan() {
 					return state, expenseData
 				}
+				if len(strings.TrimSpace(scanner.Text())) == 0 {
+					fmt.Println("Expense description cannot be empty")
+					continue
+				}
 				expense.ExpenseDescription = utils.StringToLowerCase(scanner.Text())
 
 				fmt.Printf("Enter expense date (YYYY-MM-DD): ")
@@ -483,12 +487,10 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 				fmt.Println(err)
 				continue
 			}
-			if allocation.CategoryID != nil {
-				if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
-					allocations = allocations[:len(allocations)-1]
-					// fmt.Println(err)
-					continue
-				}
+			if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
+				allocations = allocations[:len(allocations)-1]
+				// fmt.Println(err)
+				continue
 			}
 
 		case "2":

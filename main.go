@@ -23,7 +23,7 @@ func main() {
 		choice := utils.Menu(scanner, "Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Edit Category", "Exit")
 		switch choice {
 		case "1":
-			category := category.SeedCategory(scanner)
+			category := category.SeedCategory(scanner, state)
 			state.Categories = append(state.Categories, category...)
 
 			err = storage.File(state)

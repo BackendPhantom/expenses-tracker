@@ -122,17 +122,18 @@ func ValidateAllocation(state domain.State, allocations []domain.ExpenseAllocati
 
 func ValidateAllocationBudget(state domain.State, allocations []domain.ExpenseAllocation, expense domain.Expense) error {
 	for _, budget := range state.Budgets {
-		// Check if the new expense falls within the budget's date range.
-		if expense.Date.Before(budget.StartDate) {
-			fmt.Println("expense date is before budget start date")
-			continue
-		}
+		if budget.CategoryId != nil {
+			if expense.Date.Before(budget.StartDate) {
+				fmt.Println("expense date is before budget start date")
+				continue
+			}
 
-		if budget.EndDate != nil && expense.Date.After(*budget.EndDate) {
-			fmt.Println("expense date is after end date")
-			continue
+			if budget.EndDate != nil && expense.Date.After(*budget.EndDate) {
+				fmt.Println("expense date is after end date")
+				continue
+			}
+			fmt.Println("expense date is within budget period")
 		}
-		fmt.Println("expense date is within budget period")
 		var totalAllocation int64
 
 		// Check existing allocations.

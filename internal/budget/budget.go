@@ -33,19 +33,36 @@ func GetBudget(state domain.State) []domain.Budget {
 	return state.Budgets
 }
 
-func HasBudgetForCategoryAndPeriod(frequency domain.BudgetPeriod, categoryID *uuid.UUID, budgetSets ...[]domain.Budget) bool {
-	if categoryID == nil {
-		return false
-	}
-
+func HasBudgetForCategoryAndPeriod(
+	frequency domain.BudgetPeriod,
+	categoryID *uuid.UUID,
+	startDate time.Time,
+	endDate *time.Time,
+	budgetSets ...[]domain.Budget,
+) bool {
 	for _, budgets := range budgetSets {
 		for _, budget := range budgets {
-			if budget.BudgetPeriod == frequency && budget.CategoryId != nil && *budget.CategoryId == *categoryID {
-				return true
+			if budget.BudgetPeriod != frequency || !sameCategory(budget.CategoryId, categoryID) {
+				continue
 			}
+
+			if budget.EndDate != nil && startDate.After(*budget.EndDate) {
+				continue
+			}
+			if endDate != nil && budget.StartDate.After(*endDate) {
+				continue
+			}
+			return true
 		}
 	}
 	return false
+}
+
+func sameCategory(first, second *uuid.UUID) bool {
+	if first == nil || second == nil {
+		return first == nil && second == nil
+	}
+	return *first == *second
 }
 
 func CalculateBudgetEndDate(startDate time.Time, period domain.BudgetPeriod) (time.Time, error) {
@@ -125,11 +142,6 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) (domain.State, []dom
 				break
 			}
 
-			if HasBudgetForCategoryAndPeriod(budget.BudgetPeriod, budget.CategoryId, state.Budgets, budgets) {
-				fmt.Println("This category already has a budget for that period")
-				continue
-			}
-
 			fmt.Printf("Enter amount in naira: ")
 			if !scanner.Scan() {
 				return state, budgets
@@ -166,6 +178,17 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) (domain.State, []dom
 			endDate, err := CalculateBudgetEndDate(startDate, budget.BudgetPeriod)
 			if err != nil {
 				fmt.Println(err)
+				continue
+			}
+			if HasBudgetForCategoryAndPeriod(
+				budget.BudgetPeriod,
+				budget.CategoryId,
+				startDate,
+				&endDate,
+				state.Budgets,
+				budgets,
+			) {
+				fmt.Println("A budget for this category and period already overlaps these dates")
 				continue
 			}
 
