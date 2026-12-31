@@ -3,6 +3,7 @@ package category
 import (
 	"bufio"
 	"expensetracker/internal/domain"
+
 	// "expensetracker/internal/storage"
 	"expensetracker/internal/utils"
 	"fmt"
@@ -47,6 +48,28 @@ func GetCategories(state domain.State, archivedCat ...bool) []domain.Category {
 
 	return activeCategories
 }
+
+func SelectExistingCategory(scanner *bufio.Scanner, state domain.State) (*domain.Category, error) {
+	categories := GetCategories(state)
+	if len(categories) == 0 {
+		return nil, fmt.Errorf("no active categories available; create a category before allocating an expense")
+	}
+
+	categoryOptions := make([]string, 0, len(categories))
+	for _, cat := range categories {
+		categoryOptions = append(categoryOptions, cat.Name)
+	}
+
+	selection := utils.Menu(scanner, "List of Categories", categoryOptions...)
+	choice, err := strconv.Atoi(selection)
+	if err != nil || choice < 1 || choice > len(categories) {
+		return nil, fmt.Errorf("invalid category selection")
+	}
+
+	selectedCategory := categories[choice-1]
+	return &selectedCategory, nil
+}
+
 func SelectOrCreateAllocationCategory(scanner *bufio.Scanner, state domain.State) (domain.State, *domain.Category, error) {
 
 	for {
@@ -89,7 +112,7 @@ func SelectOrCreateAllocationCategory(scanner *bufio.Scanner, state domain.State
 
 		switch createCategoryChoice {
 		case "1":
-			newCategory := SeedCategory(scanner ,state)
+			newCategory := SeedCategory(scanner, state)
 
 			if len(newCategory) == 0 {
 				fmt.Println("No category was created.")
@@ -133,12 +156,7 @@ func SeedCategory(scanner *bufio.Scanner, state domain.State) []domain.Category 
 				fmt.Println("Category name cannot be empty")
 				continue
 			}
-			for _, existingCategory := range state.Categories {
-				if strings.EqualFold(existingCategory.Name, scanner.Text()) {
-					fmt.Println("Category name already exists. Please enter a different name.")
-					continue
-				}
-			}
+
 			category.Name = utils.StringToLowerCase(scanner.Text())
 
 			fmt.Print("Enter Description: ")
@@ -166,6 +184,11 @@ func SeedCategory(scanner *bufio.Scanner, state domain.State) []domain.Category 
 			}
 
 			categories = append(categories, category)
+			if err := utils.ValidateCategoryName(state, categories...); err != nil {
+				fmt.Println(err)
+				categories = categories[:len(categories)-1] // Remove the last added category
+				continue
+			}
 			fmt.Println("Category Created Successfully")
 
 		case "2":

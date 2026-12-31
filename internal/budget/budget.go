@@ -210,3 +210,38 @@ func SeedBudget(scanner *bufio.Scanner, state domain.State) (domain.State, []dom
 
 	}
 }
+
+func SeedBudgetSummary(state domain.State) []domain.BudgetSummary {
+
+	allocationData := make(map[uuid.UUID]int64)
+
+	var summaries []domain.BudgetSummary
+
+	for _, allocation := range state.Allocations {
+		if allocation.CategoryID != nil {
+			allocationData[*allocation.CategoryID] += allocation.AmountSubunit
+
+		}
+	}
+
+	for _, budget := range state.Budgets {
+		var summary domain.BudgetSummary
+
+		spent := allocationData[*budget.CategoryId]
+		remaining := budget.AmountSubunit - spent
+		percentageSpent := 0.0
+		if budget.AmountSubunit > 0 {
+			percentageSpent = (float64(spent) / float64(budget.AmountSubunit)) * 100
+		}
+		summary.BudgetID = budget.ID
+		summary.PeriodStartDate = budget.StartDate
+		summary.PeriodEndDate = *budget.EndDate
+		summary.AmountSubunitLimit = budget.AmountSubunit
+		summary.AmountSubunitSpent = spent
+		summary.AmountSubunitRemaining = remaining
+		summary.PercentageSpent = percentageSpent
+
+		summaries = append(summaries, summary)
+	}
+	return summaries
+}

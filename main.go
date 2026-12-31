@@ -17,8 +17,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-
 	scanner := bufio.NewScanner(os.Stdin)
+
+
 	for {
 		choice := utils.Menu(scanner, "Expense Tracker", "Create Category", "Create Budget", "Create Recurring Expense", "Create Expenses", "Edit Category", "Exit")
 		switch choice {

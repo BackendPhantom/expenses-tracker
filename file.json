@@ -1,0 +1,77 @@
+{
+	"schema_version": 1,
+	"categories": [
+		{
+			"id": "1d87cf92-016a-4a39-a718-eec8377273e8",
+			"name": "food",
+			"description": "for food",
+			"is_archived": false,
+			"created_at": "2026-12-31T10:52:00.976884095+01:00",
+			"updated_at": "2026-12-31T10:52:00.976884553+01:00"
+		}
+	],
+	"expenses": [
+		{
+			"id": "26497b26-0fc8-410a-9c74-5f0fb513872e",
+			"recurring_expense": null,
+			"title": "food",
+			"amount_subunit": 20000000,
+			"expense_desc": "for food",
+			"date": "2026-04-30T00:00:00Z",
+			"created_at": "2026-12-31T11:02:24.302495605+01:00",
+			"updated_at": "2026-12-31T11:02:24.302496169+01:00"
+		}
+	],
+	"allocations": [
+		{
+			"id": "cf0f683e-8b76-412b-bab3-5a4166532a04",
+			"expense_id": "26497b26-0fc8-410a-9c74-5f0fb513872e",
+			"category_id": "1d87cf92-016a-4a39-a718-eec8377273e8",
+			"amount_subunit": 5000000,
+			"created_at": "2026-12-31T11:03:16.705766808+01:00",
+			"updated_at": "2026-12-31T11:03:16.705767612+01:00"
+		},
+		{
+			"id": "0019bc5f-23c4-4e7d-b908-c707b610d269",
+			"expense_id": "26497b26-0fc8-410a-9c74-5f0fb513872e",
+			"category_id": "1d87cf92-016a-4a39-a718-eec8377273e8",
+			"amount_subunit": 12000000,
+			"created_at": "2026-12-31T11:03:16.705770495+01:00",
+			"updated_at": "2026-12-31T11:03:16.705770912+01:00"
+		},
+		{
+			"id": "1f431ab3-8a8d-44c8-a44b-a58d54b29c72",
+			"expense_id": "26497b26-0fc8-410a-9c74-5f0fb513872e",
+			"category_id": "1d87cf92-016a-4a39-a718-eec8377273e8",
+			"amount_subunit": 3000000,
+			"created_at": "2026-12-31T11:03:16.705772154+01:00",
+			"updated_at": "2026-12-31T11:03:16.705772571+01:00"
+		}
+	],
+	"budgets": [
+		{
+			"id": "22d638e2-a6ae-4e36-83f8-11e2c81a8ff8",
+			"name": "food budget",
+			"amount_subunit": 200000000,
+			"budget_desc": "for food expense",
+			"category_id": "1d87cf92-016a-4a39-a718-eec8377273e8",
+			"budget_period": "yearly",
+			"start_date": "2026-01-01T00:00:00+01:00",
+			"end_date": "2027-01-01T00:00:00+01:00",
+			"created_at": "2026-12-31T10:52:41.266069241+01:00",
+			"updated_at": "2026-12-31T10:52:41.266069887+01:00"
+		}
+	],
+	"budget_summary": [
+		{
+			"BudgetID": "22d638e2-a6ae-4e36-83f8-11e2c81a8ff8",
+			"PeriodStartDate": "2026-01-01T00:00:00+01:00",
+			"PeriodEndDate": "2027-01-01T00:00:00+01:00",
+			"AmountSubunitLimit": 200000000,
+			"AmountSubunitSpent": 0,
+			"AmountSubunitRemaining": 200000000,
+			"PercentageSpent": 0
+		}
+	],
+	"recurring_expenses": []
+}

@@ -2,6 +2,7 @@ package expenses
 
 import (
 	"bufio"
+	"expensetracker/internal/budget"
 	"expensetracker/internal/category"
 	"expensetracker/internal/domain"
 
@@ -374,6 +375,7 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (domain.State, dom
 			}
 			createdExpense := CreateExpenses(expense)[0]
 			updatedState, expensesAllocation, allocationComplete := SeedExpensesAllocation(scanner, state, createdExpense)
+
 			state = updatedState
 			if !allocationComplete {
 				fmt.Println("Expense was not created because its allocations were incomplete.")
@@ -384,6 +386,8 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (domain.State, dom
 
 		case "2":
 			fmt.Println("Added Expense Successfully")
+			summary := budget.SeedBudgetSummary(state)
+			state.BudgetSummary = append(state.BudgetSummary, summary...)
 			return state, expenseData
 		default:
 			fmt.Println("Invalid option. Try Again")
@@ -398,15 +402,6 @@ func SeedExpenses(scanner *bufio.Scanner, state domain.State) (domain.State, dom
 
 func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses domain.Expense) (domain.State, []domain.ExpenseAllocation, bool) {
 	var allocations []domain.ExpenseAllocation
-
-	categories := category.GetCategories(state)
-
-	var categoriesOption []string
-
-	for _, cat := range categories {
-		categoriesOption = append(categoriesOption, cat.Name)
-	}
-	categoriesOption = append(categoriesOption, "Not Available")
 
 	for {
 		var allocation domain.ExpenseAllocation
@@ -423,9 +418,7 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 
 			switch hasCategory {
 			case "1":
-				var selectedCategory *domain.Category
-
-				updatedState, selectedCategory, err := category.SelectOrCreateAllocationCategory(
+				selectedCategory, err := category.SelectExistingCategory(
 					scanner,
 					state,
 				)
@@ -435,13 +428,7 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 					continue
 				}
 
-				state = updatedState
-
-				if selectedCategory != nil {
-					allocation.CategoryID = &selectedCategory.ID
-				} else {
-					allocation.CategoryID = nil
-				}
+				allocation.CategoryID = &selectedCategory.ID
 
 			case "2":
 				allocation.CategoryID = nil
@@ -489,7 +476,7 @@ func SeedExpensesAllocation(scanner *bufio.Scanner, state domain.State, expenses
 			}
 			if err := utils.ValidateAllocationBudget(state, allocations, expenses); err != nil {
 				allocations = allocations[:len(allocations)-1]
-				// fmt.Println(err)
+				fmt.Println("Warning:", err)
 				continue
 			}
 

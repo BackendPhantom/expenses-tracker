@@ -122,22 +122,18 @@ func ValidateAllocation(state domain.State, allocations []domain.ExpenseAllocati
 
 func ValidateAllocationBudget(state domain.State, allocations []domain.ExpenseAllocation, expense domain.Expense) error {
 	for _, budget := range state.Budgets {
-		if budget.CategoryId != nil {
-			if expense.Date.Before(budget.StartDate) {
-				fmt.Println("expense date is before budget start date")
-				continue
-			}
-
-			if budget.EndDate != nil && expense.Date.After(*budget.EndDate) {
-				fmt.Println("expense date is after end date")
-				continue
-			}
-			fmt.Println("expense date is within budget period")
+		if expense.Date.Before(budget.StartDate) ||
+			(budget.EndDate != nil && expense.Date.After(*budget.EndDate)) {
+			continue
 		}
 		var totalAllocation int64
 
 		// Check existing allocations.
 		for _, existingAllocation := range state.Allocations {
+			if existingAllocation.ExpenseID == expense.ID {
+				continue
+			}
+
 			// If the budget has a category, only count allocations
 			// belonging to that category.
 			if budget.CategoryId != nil {
@@ -185,13 +181,32 @@ func ValidateAllocationBudget(state domain.State, allocations []domain.ExpenseAl
 		// Check if the total allocation exceeds the budget.
 		if totalAllocation > budget.AmountSubunit {
 			return fmt.Errorf(
-				"Total allocation amount (%d) exceeds the budget amount (%d) for budget %s",
+				"allocation would exceed budget %s: total %d, limit %d",
+				budget.Name,
 				totalAllocation,
 				budget.AmountSubunit,
-				budget.Name,
 			)
 		}
 	}
 
+	return nil
+}
+
+func ValidateCategoryName(state domain.State, category ...domain.Category) error {
+	for _, c := range category {
+		if len(strings.TrimSpace(c.Name)) == 0 {
+			return fmt.Errorf("Category name cannot be empty")
+		}
+		for _, newCategory := range category {
+			if strings.EqualFold(strings.TrimSpace(newCategory.Name), strings.TrimSpace(c.Name)) && newCategory.ID != c.ID {
+				return fmt.Errorf("Category name '%s' already exists", c.Name)
+			}
+		}
+		for _, existingCategory := range state.Categories {
+			if strings.EqualFold(strings.TrimSpace(existingCategory.Name), strings.TrimSpace(c.Name)) {
+				return fmt.Errorf("Category name '%s' already exists", c.Name)
+			}
+		}
+	}
 	return nil
 }
